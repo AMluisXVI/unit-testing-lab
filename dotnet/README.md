@@ -1,0 +1,136 @@
+# dotnet-nunit-test
+
+Versión en C# / NUnit del mismo ejercicio que hiciste en Java (JUnit): una
+clase `Calculator` con `Add` y `Divide`, 5 pruebas unitarias, y un pipeline
+de GitHub Actions que las corre en cada push.
+
+Como nunca has usado .NET, esta carpeta no trae el proyecto ya generado
+(los `.csproj`/`.sln` de .NET dependen de la versión del SDK y de paquetes
+NuGet, y no tengo acceso a internet desde este entorno para descargarlos y
+dejártelos probados). En su lugar te dejo un script (`setup.sh`) que genera
+todo con el SDK real una vez lo instales, más el código ya listo para pegar.
+
+## 1. Instalar el SDK de .NET en Fedora 42
+
+Fedora empaqueta el SDK de .NET en sus propios repos (no hace falta agregar
+el repositorio de Microsoft). Se recomienda usar la versión LTS actual, **.NET 8**:
+
+```bash
+sudo dnf install dotnet-sdk-8.0
+dotnet --version
+```
+
+Si quieres la versión más nueva (.NET 10, no LTS) en vez de la 8:
+
+```bash
+sudo dnf install dotnet-sdk-10.0
+```
+
+En ese caso cambia `net8.0` por `net10.0` en los `.csproj` que genere el
+script, y `dotnet-version: '8.0.x'` por `'10.0.x'` en `.github/workflows/ci.yml`.
+
+**Nota Fedora 42 conocida:** algunos usuarios reportan que tras instalar el
+SDK con `dnf`, `dotnet --list-sdks` sale vacío o `dotnet` no se reconoce.
+Si te pasa:
+
+```bash
+which dotnet          # confirma que apunta a /usr/bin/dotnet (el de dnf)
+dotnet --info          # revisa que liste el SDK instalado
+sudo dnf reinstall dotnet-sdk-8.0
+```
+
+Si tienes instalado además el script de Microsoft (`~/.dotnet`) o una versión
+por Snap/Homebrew, pueden chocar entre sí — usa solo una fuente de instalación.
+
+## 2. Generar el proyecto
+
+Con el SDK ya instalado, desde la terminal integrada de Cursor:
+
+```bash
+cd dotnet-nunit-test
+./setup.sh
+```
+
+El script:
+
+1. Crea la solución `Calculator.sln`.
+2. Crea la librería `CalculatorLib` (equivalente a la clase `Calculator` del video).
+3. Crea el proyecto de tests `CalculatorLib.Tests` con la plantilla oficial de
+   NUnit (`dotnet new nunit`), que ya trae los paquetes NuGet correctos y
+   actualizados — evitando que yo te fije versiones desactualizadas a mano.
+4. Conecta ambos proyectos (`dotnet add reference`).
+5. Sobrescribe los archivos de ejemplo con el código real: `Calculator.cs` y
+   `CalculatorTests.cs` (5 pruebas).
+6. Compila y corre los tests automáticamente al final (`dotnet build` + `dotnet test`).
+
+Si todo sale bien, terminas viendo algo como `Passed! - Failed: 0, Passed: 5`.
+
+## Estructura resultante
+
+```
+dotnet-nunit-test/
+├── setup.sh
+├── .gitignore
+├── .github/workflows/ci.yml
+├── Calculator.sln              (generado por setup.sh)
+├── CalculatorLib/
+│   ├── CalculatorLib.csproj    (generado por setup.sh)
+│   └── Calculator.cs
+└── CalculatorLib.Tests/
+    ├── CalculatorLib.Tests.csproj  (generado por setup.sh)
+    └── CalculatorTests.cs
+```
+
+## Qué prueba cada test
+
+- `Add_TwoPositiveNumbers_ReturnsSum`: `2 + 3 = 5`.
+- `Add_NegativeNumbers_ReturnsSum`: `-2 + -3 = -5`.
+- `Divide_ValidNumbers_ReturnsQuotient`: `10 / 5 = 2`.
+- `Divide_NegativeNumbers_ReturnsQuotient`: `-10 / 5 = -2`.
+- `Divide_ByZero_ThrowsDivideByZeroException`: caso borde, division por cero
+  debe lanzar excepción (`Assert.Throws`, equivalente al `assertThrows` de JUnit).
+
+## Correr los tests en Cursor (día a día)
+
+**Terminal:**
+
+```bash
+dotnet test
+```
+
+**Con la extensión "C# Dev Kit" o "C#" (ms-dotnettools.csdevkit / ms-dotnettools.csharp)
+instalada en Cursor:** aparece el mismo CodeLens "Run Test | Debug Test" arriba
+de cada método `[Test]`, y un panel de Testing en la barra lateral — igual que
+con la extensión de Java.
+
+## Publicar a GitHub y activar el CI
+
+Igual que hiciste con el proyecto de Java:
+
+```bash
+git init
+git remote add origin <URL-de-tu-repo-en-GitHub>
+git add .
+git commit -m "Calculator + NUnit tests + CI"
+git push -u origin main
+```
+
+El workflow en `.github/workflows/ci.yml`:
+
+- Se dispara en cada `push`/`pull request` a `main`.
+- Instala .NET 8 en un runner Ubuntu.
+- Corre `dotnet restore`, `dotnet build` y `dotnet test`.
+
+Verifica en la pestaña **Actions** de tu repo que el workflow ".NET CI" termine
+en verde, igual que hiciste con el de Java.
+
+## Comparación rápida Java (JUnit) vs .NET (NUnit)
+
+| Concepto              | Java / JUnit                          | C# / NUnit                              |
+|------------------------|-----------------------------------------|--------------------------------------------|
+| Anotación de test        | `@Test`                                 | `[Test]`                                    |
+| Setup antes de cada test | `@BeforeEach`                           | `[SetUp]`                                   |
+| Assert de igualdad       | `assertEquals(esperado, actual)`        | `Assert.That(actual, Is.EqualTo(esperado))` |
+| Assert de excepción      | `assertThrows(Clase.class, () -> ...)`  | `Assert.Throws<Clase>(() => ...)`           |
+| Runner de build/test     | Maven (`mvn test`)                      | .NET CLI (`dotnet test`)                    |
+| Acción de CI para el lenguaje | `actions/setup-java`               | `actions/setup-dotnet`                      |

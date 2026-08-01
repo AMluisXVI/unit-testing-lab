@@ -1,0 +1,39 @@
+name: Java CI
+
+on:
+  push:
+    branches: [ "main" ]
+    paths: [ "java/**" ]
+  pull_request:
+    branches: [ "main" ]
+    paths: [ "java/**" ]
+
+defaults:
+  run:
+    working-directory: java
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Run tests with Maven
+        run: mvn -B test
+
+      - name: Publish test results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: JUnit Results
+          path: java/target/surefire-reports/*.xml
+          reporter: java-junit
