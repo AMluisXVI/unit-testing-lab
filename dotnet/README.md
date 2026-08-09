@@ -1,14 +1,17 @@
 # dotnet-nunit-test
 
+![.NET CI](https://github.com/AMluisXVI/unit-testing-lab/actions/workflows/dotnet-ci.yml/badge.svg)
+
 Versión en C# / NUnit del mismo ejercicio que hiciste en Java (JUnit): una
 clase `Calculator` con `Add` y `Divide`, 5 pruebas unitarias, y un pipeline
 de GitHub Actions que las corre en cada push.
 
-Como nunca has usado .NET, esta carpeta no trae el proyecto ya generado
-(los `.csproj`/`.sln` de .NET dependen de la versión del SDK y de paquetes
-NuGet, y no tengo acceso a internet desde este entorno para descargarlos y
-dejártelos probados). En su lugar te dejo un script (`setup.sh`) que genera
-todo con el SDK real una vez lo instales, más el código ya listo para pegar.
+El proyecto ya viene generado y commiteado en esta carpeta (`Calculator.sln`,
+`CalculatorLib` y `CalculatorLib.Tests`), así que no hace falta correr nada
+para empezar. El script `setup.sh` queda solo como bootstrap para regenerar
+los archivos de .NET desde cero con el SDK real en una carpeta vacía, si
+alguna vez quieres replicar el ejercicio — no es necesario para este repo
+clonado.
 
 ## 1. Instalar el SDK de .NET en Fedora 42
 
@@ -27,7 +30,7 @@ sudo dnf install dotnet-sdk-10.0
 ```
 
 En ese caso cambia `net8.0` por `net10.0` en los `.csproj` que genere el
-script, y `dotnet-version: '8.0.x'` por `'10.0.x'` en `.github/workflows/ci.yml`.
+script, y `dotnet-version: '8.0.x'` por `'10.0.x'` en `.github/workflows/dotnet-ci.yml`.
 
 **Nota Fedora 42 conocida:** algunos usuarios reportan que tras instalar el
 SDK con `dnf`, `dotnet --list-sdks` sale vacío o `dotnet` no se reconoce.
@@ -42,12 +45,20 @@ sudo dnf reinstall dotnet-sdk-8.0
 Si tienes instalado además el script de Microsoft (`~/.dotnet`) o una versión
 por Snap/Homebrew, pueden chocar entre sí — usa solo una fuente de instalación.
 
-## 2. Generar el proyecto
+## 2. Generar el proyecto (solo si arrancas de cero)
 
-Con el SDK ya instalado, desde la terminal integrada de Cursor:
+En este repo el proyecto **ya está generado y commiteado**, así que no
+necesitas correr nada para empezar: instala el SDK y pasa directo a
+"Correr los tests en Cursor".
+
+`setup.sh` queda únicamente para bootstrapping. Si lo corres en una carpeta
+donde `Calculator.sln` ya existe (por ejemplo, en este repo), detecta el
+proyecto existente y salta directo a compilar y correr los tests. Para
+regenerar la estructura desde cero, copia el script a una carpeta vacía y
+correlo ahí con el SDK instalado:
 
 ```bash
-cd dotnet-nunit-test
+cd dotnet
 ./setup.sh
 ```
 
@@ -68,18 +79,20 @@ Si todo sale bien, terminas viendo algo como `Passed! - Failed: 0, Passed: 5`.
 ## Estructura resultante
 
 ```
-dotnet-nunit-test/
-├── setup.sh
+dotnet/
+├── setup.sh                    (bootstrap opcional, solo para arrancar de cero)
 ├── .gitignore
-├── .github/workflows/ci.yml
-├── Calculator.sln              (generado por setup.sh)
+├── Calculator.sln
 ├── CalculatorLib/
-│   ├── CalculatorLib.csproj    (generado por setup.sh)
+│   ├── CalculatorLib.csproj
 │   └── Calculator.cs
 └── CalculatorLib.Tests/
-    ├── CalculatorLib.Tests.csproj  (generado por setup.sh)
+    ├── CalculatorLib.Tests.csproj
+    ├── GlobalUsings.cs
     └── CalculatorTests.cs
 ```
+
+El pipeline de CI está en la raíz del repo: `.github/workflows/dotnet-ci.yml`.
 
 ## Qué prueba cada test
 
@@ -115,7 +128,7 @@ git commit -m "Calculator + NUnit tests + CI"
 git push -u origin main
 ```
 
-El workflow en `.github/workflows/ci.yml`:
+El workflow en `.github/workflows/dotnet-ci.yml`:
 
 - Se dispara en cada `push`/`pull request` a `main`.
 - Instala .NET 8 en un runner Ubuntu.

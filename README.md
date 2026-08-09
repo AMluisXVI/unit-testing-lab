@@ -1,5 +1,8 @@
 # unit-testing-lab
 
+![Java CI](https://github.com/AMluisXVI/unit-testing-lab/actions/workflows/java-ci.yml/badge.svg)
+![.NET CI](https://github.com/AMluisXVI/unit-testing-lab/actions/workflows/dotnet-ci.yml/badge.svg)
+
 Ejercicio de unit testing + CI, implementado en dos stacks en paralelo
 para comparar herramientas: Java/JUnit y C#/NUnit.
 
@@ -29,4 +32,3 @@ y viceversa. Ver la pestaña **Actions** del repo para el historial de runs.
 
 Detalle de cada proyecto (versiones, dependencias, casos de prueba) en
 `java/README.md` y `dotnet/README.md`.
-# unit-testing-lab

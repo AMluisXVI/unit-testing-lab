@@ -1,5 +1,7 @@
 # junit-test
 
+![Java CI](https://github.com/AMluisXVI/unit-testing-lab/actions/workflows/java-ci.yml/badge.svg)
+
 Proyecto equivalente al del video "Getting Started with xUnit Testing (JUnit/NUnit)",
 pero adaptado para trabajar en **Cursor** en lugar de IntelliJ IDEA. Como Cursor
 es un editor tipo VS Code (sin wizards de "New Project" ni "Generate > Tests"
@@ -46,7 +48,7 @@ cd junit-test
 mvn test
 ```
 
-Vas a ver en la salida algo como `Tests run: 3, Failures: 0, Errors: 0` si todo pasa.
+Vas a ver en la salida algo como `Tests run: 5, Failures: 0, Errors: 0` si todo pasa.
 Si algo falla, Maven lo marca en rojo con el detalle del assertion que no se cumplió
 (el equivalente al ícono rojo que aparece en IntelliJ).
 
@@ -59,7 +61,7 @@ individualmente, igual que el botón ▶ de IntelliJ.
 **Opción 3 — Panel de Testing:**
 
 Con la extensión instalada, en la barra lateral izquierda aparece un ícono de
-tubo de ensayo (Testing). Ahí ves los 3 tests listados y puedes correrlos todos
+tubo de ensayo (Testing). Ahí ves los 5 tests listados y puedes correrlos todos
 juntos con el botón de play en la parte superior del panel.
 
 ## Qué prueba cada test
@@ -78,7 +80,7 @@ IntelliJ (en Cursor simplemente se crean archivos y carpetas desde el explorador
 lateral o por terminal). El pipeline ya está incluido en este proyecto en:
 
 ```
-.github/workflows/ci.yml
+.github/workflows/java-ci.yml
 ```
 
 Qué hace:
@@ -88,7 +90,7 @@ Qué hace:
   `pom.xml`; cámbialo aquí si en algún momento usas otra versión).
 - Corre `mvn test`, exactamente el mismo comando que usas localmente.
 - Publica el resultado de los tests como check en el Pull Request/commit
-  (usando `dorny/test-reporter`), para que veas los 3 tests (o los que agregues)
+  (usando `dorny/test-reporter`), para que veas los 5 tests (o los que agregues)
   reportados directamente en GitHub, no solo en el log crudo.
 
 ### Cómo publicarlo (equivalente al "git add / commit / push" del video)
