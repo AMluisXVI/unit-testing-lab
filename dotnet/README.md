@@ -130,12 +130,17 @@ git push -u origin main
 
 El workflow en `.github/workflows/dotnet-ci.yml`:
 
-- Se dispara en cada `push`/`pull request` a `main`.
+- Se dispara en cada `push`/`pull request` a `main` (y manualmente con el botón
+  "Run workflow", gracias a `workflow_dispatch`).
 - Instala .NET 8 en un runner Ubuntu.
-- Corre `dotnet restore`, `dotnet build` y `dotnet test`.
+- Corre `dotnet restore`, `dotnet build` y `dotnet test`, generando resultados
+  en formato TRX.
+- Publica los resultados como reporte **"NUnit Results"** (con
+  `dorny/test-reporter`), igual que el "JUnit Results" del proyecto de Java.
 
 Verifica en la pestaña **Actions** de tu repo que el workflow ".NET CI" termine
-en verde, igual que hiciste con el de Java.
+en verde, igual que hiciste con el de Java. El detalle de los tests (5/5) lo ves
+en la pestaña **Summary** del run, bajo el reporte "NUnit Results".
 
 ## Comparación rápida Java (JUnit) vs .NET (NUnit)
 
