@@ -7,6 +7,7 @@ on:
   pull_request:
     branches: [ "main" ]
     paths: [ "dotnet/**" ]
+  workflow_dispatch:
 
 defaults:
   run:
@@ -32,4 +33,12 @@ jobs:
         run: dotnet build --no-restore --configuration Release
 
       - name: Run tests
-        run: dotnet test --no-build --configuration Release --verbosity normal
+        run: dotnet test --no-build --configuration Release --verbosity normal --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Publish test results
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: NUnit Results
+          path: dotnet/TestResults/*.trx
+          reporter: dotnet-trx
