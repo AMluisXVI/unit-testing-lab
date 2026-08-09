@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Ejecutar DESPUES de instalar el SDK de .NET (ver README.md -> seccion Fedora 42).
 # Corre desde la terminal integrada de Cursor, parado dentro de esta carpeta
-# (dotnet-nunit-test/). Crea la solucion, la libreria CalculatorLib y el
+# (dotnet/). Crea la solucion, la libreria CalculatorLib y el
 # proyecto de tests CalculatorLib.Tests con NUnit ya configurado.
 
 set -e
@@ -9,6 +9,9 @@ set -e
 echo "==> Version de dotnet detectada:"
 dotnet --version
 
+if [ -f Calculator.sln ]; then
+  echo "==> El proyecto ya existe en esta carpeta. Para regenerarlo desde cero, borra el contenido y vuelve a correr este script."
+else
 echo "==> Creando solucion..."
 dotnet new sln -n Calculator
 
@@ -111,6 +114,7 @@ public class CalculatorTests
     }
 }
 EOF
+fi
 
 echo "==> Compilando y corriendo los tests..."
 dotnet build
