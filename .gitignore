@@ -1,0 +1,12 @@
+# Java / Maven
+java/target/
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# IDE
+.idea/
+.DS_Store
