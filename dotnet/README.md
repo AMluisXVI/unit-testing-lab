@@ -1,4 +1,4 @@
-# dotnet-nunit-test
+# Calculator: unit testing con C# + NUnit
 
 ![.NET CI](https://github.com/AMluisXVI/unit-testing-lab/actions/workflows/dotnet-ci.yml/badge.svg)
 

@@ -1,4 +1,4 @@
-# junit-test
+# Calculator: unit testing con Java + JUnit 5
 
 ![Java CI](https://github.com/AMluisXVI/unit-testing-lab/actions/workflows/java-ci.yml/badge.svg)
 
